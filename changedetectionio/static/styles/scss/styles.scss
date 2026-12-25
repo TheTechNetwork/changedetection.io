@@ -1,22 +1,227 @@
 /*
  * -- BASE STYLES --
  */
+@use "settings" as *;
+@use "parts/top_menu";
+@use "parts/variables";
+@use "parts/arrows";
+@use "parts/browser-steps";
+@use "parts/extra_proxies";
+@use "parts/extra_browsers";
+@use "parts/pagination";
+@use "parts/spinners";
+@use "parts/darkmode";
+@use "parts/menu";
+@use "parts/love";
+@use "parts/preview_text_filter";
+@use "parts/table";
+@use "parts/seg";
+@use "parts/button";
+@use "parts/favicon";
+@use "parts/watch_table";
+@use "parts/watch_table-mobile";
+@use "parts/edit";
+@use "parts/conditions_table";
+@use "parts/socket";
+@use "parts/visualselector";
+@use "parts/add-watch";
+@use "parts/widgets";
+@use "parts/diff_image";
+@use "parts/modal";
+@use "parts/language";
+@use "parts/action_sidebar";
+@use "parts/queue";
+@use "parts/hamburger_menu";
+@use "parts/search_modal";
+@use "parts/llm";
+@use "parts/mcp";
+@use "parts/notification_bubble";
+@use "parts/notifications";
+@use "parts/restock_graph";
+@use "parts/toast";
+@use "parts/login_form";
+@use "parts/pwa_install";
+@use "parts/tabs";
+@use "parts/sub_tabs";
+@use "parts/tag-chips";
+@use "parts/rtl";
 
-@import "parts/_arrows";
-@import "parts/_browser-steps";
-@import "parts/_extra_proxies";
-@import "parts/_extra_browsers";
-@import "parts/_pagination";
-@import "parts/_spinners";
-@import "parts/_variables";
-@import "parts/_darkmode";
-@import "parts/_menu";
-@import "parts/_love";
+// Smooth transitions for theme switching
+// Disabled - people complained
+/*body,
+.pure-table,
+.pure-table thead,
+.pure-table td,
+.pure-table th,
+.pure-form input,
+.pure-form textarea,
+.pure-form select,
+.edit-form .inner,
+.pure-menu-horizontal,
+footer,
+.sticky-tab,
+#diff-jump,
+.button-tag,
+#new-watch-form,
+#new-watch-form input:not(.pure-button),
+code,
+.messages li,
+#checkbox-operations,
+.inline-warning,
+a,
+.watch-controls img {
+  transition: color 0.4s ease, background-color 0.4s ease, background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}*/
 
 body {
   color: var(--color-text);
   background: var(--color-background-page);
-  font-family: Helvetica Neue, Helvetica, Lucida Grande, Arial, Ubuntu, Cantarell, Fira Sans, sans-serif;
+  letter-spacing: var(--letter-spacing-base);
+  accent-color: var(--color-accent-input);
+}
+
+.pure-button {
+  padding: var(--padding-block-button) var(--padding-inline-button);
+}
+
+// A Save button with an icon before its word (a skin's layout.button_icons)
+.has-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  svg {
+    width: 1.1em;
+    height: 1.1em;
+  }
+}
+
+// A text font shipped with the app (static/fonts, SIL Open Font License, see NOTICE): one variable font for
+// every weight, cut down to Latin, Greek and Cyrillic. Not what --font-family-base names: it is here for a
+// skin that asks for it by name, and is only fetched by a page that uses it.
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("../fonts/hanken-grotesk.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+// Fonts, from the variables in parts/_variables.scss. These take the place of the font rules of pure-min.css
+// selector for selector (it is loaded before this file, so the same selector here wins without !important):
+//   html {font-family: sans-serif}                      .pure-g [class*=pure-u] {font-family: sans-serif}
+//   pre, code, kbd, samp {font-family: monospace, monospace; font-size: 1em}
+// Form controls and buttons keep "inherit", as pure-min.css has them: they take the font of what they are in.
+html,
+body,
+.pure-g [class*=pure-u] {
+  font-family: var(--font-family-base);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-family-heading);
+}
+
+pre,
+code,
+kbd,
+samp {
+  font-family: var(--font-family-mono);
+}
+
+code,
+kbd,
+samp {
+  font-size: var(--font-size-code);
+}
+
+// Noto Sans Arabic (SIL Open Font License, see static/fonts/OFL-NotoSansArabic.txt): the Arabic letters only, in
+// regular and bold, as the Arabic blocks of Unicode. The browser loads these files only when a page shows Arabic
+// text, so a page in another language downloads nothing. If the files are removed, the system fonts below are used.
+@font-face {
+  font-family: "Noto Sans Arabic";
+  src: url("../fonts/noto-sans-arabic-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "Noto Sans Arabic";
+  src: url("../fonts/noto-sans-arabic-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+// A page in Arabic (its <html lang> says so): the Arabic font comes first, and the lines are taller, as joined
+// Arabic letters need. The spacing between letters stays at 0 (a space there breaks the joins). URLs and code keep
+// their monospace font.
+html:lang(ar) {
+  --font-family-base: "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --letter-spacing-table-thead: 0;
+  line-height: 1.75;
+}
+
+// Page-level layout primitive: holds the fixed left rail and the main content
+// column side-by-side on desktop, stacked on mobile. Not sidebar-specific — the
+// rail's parts/_action_sidebar.scss styles target the rail itself, this is the
+// outer wrapper any future side-column layout could share.
+// App shell — the demo's `.app`: a full-height flex row whose left column is the
+// navigation rail and whose right column (`.app-main`) stacks the top menu over
+// the page content. `min-height: 100vh` guarantees the rail's gutter runs the
+// full window height even when the page content is short.
+.app {
+  display: flex;
+  align-items: stretch;
+  min-height: 100vh;
+  // No gap here on purpose: the top menu (.header) should sit flush against the
+  // rail. The content's breathing room from the rail is applied to
+  // section.content alone (padding-left below), not the whole right column.
+}
+
+// Right-hand column: top menu (.header) above the scrolling content.
+.app-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  // Space between the top menu and the page content below it.
+  gap: $common-gap;
+}
+
+.content-wrapper {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  position: relative;
+  align-items: flex-start;
+
+  @media only screen and (max-width: $desktop-wide-breakpoint) {
+    flex-direction: column;
+  }
+}
+
+// Right-hand column that hosts the page content (header, flash messages, the
+// page body block). `align-items: center` centers each child horizontally
+// — child blocks render at their intrinsic width and sit in the middle of
+// the column regardless of viewport size.
+.content-main {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  @media only screen and (min-width: $desktop-wide-breakpoint) {
+    flex-direction: column;
+  }
 }
 
 .visually-hidden {
@@ -36,9 +241,40 @@ body {
   vertical-align: middle;
 }
 
-.pure-table-even {
-  background: var(--color-background);
+// The icon at the start of a 'Fetch Method' option (fetcher_option_icon macro), an option without an icon has no
+// slot at all. Centred on the text by the flex row, not by a baseline.
+label:has(> .fetcher-option-icon) {
+  display: inline-flex;
+  align-items: center;
 }
+
+// Every option of such a list is as tall as one with an icon, so the rows are evenly spaced
+ul:has(.fetcher-option-icon) > li > label {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--status-icon-size);
+}
+
+.fetcher-option-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--status-icon-size);
+  width: var(--status-icon-size);
+  height: var(--status-icon-size);
+  margin-right: 0.45em;
+
+  .status-icon {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+/*.pure-table-even {
+  background: var(--color-background);
+}*/
 
 /* Some styles from https://css-tricks.com/ */
 a {
@@ -46,35 +282,8 @@ a {
   color: var(--color-link);
 }
 
-a.github-link {
-  color: var(--color-icon-github);
-  margin: 0 1rem 0 0.5rem;
-
-  svg {
-    fill: currentColor;
-  }
-
-  &:hover {
-    color: var(--color-icon-github-hover);
-  }
-}
-
-#search-q {
-  opacity: 0;
-  -webkit-transition: all .9s ease;
-  -moz-transition: all .9s ease;
-  transition: all .9s ease;
-  width: 0;
-  display: none;
-  &.expanded {
-    width: auto;
-    display: inline-block;
-
-    opacity: 1;
-  }
-}
 #search-result-info {
-  color: #fff;
+  color: var(--color-text-on-page);
 }
 
 button.toggle-button {
@@ -83,14 +292,17 @@ button.toggle-button {
   border: none;
   cursor: pointer;
 
-  color: var(--color-icon-github);
+  color: var(--color-text-menu-heading);
 
-  &:hover {
-    color: var(--color-icon-github-hover);
-  }
 
   svg {
     fill: currentColor;
+  }
+
+  // Feather icons (light/dark sun/moon) are stroke-based — don't fill them.
+  svg.feather {
+    fill: none;
+    stroke: currentColor;
   }
 
   .icon-light {
@@ -100,17 +312,38 @@ button.toggle-button {
 
 }
 
-.pure-menu-horizontal {
-  background: var(--color-background);
-  padding: 5px;
-  display: flex;
-  justify-content: space-between;
-  border-bottom: 2px solid var(--color-menu-accent);
-  align-items: center;
-}
 
-.pure-menu-heading {
-  color: var(--color-text-menu-heading);
+:is(#cdio-logo, #cdio-logo-mobile) {
+  color: var(--color-text-on-page);
+  text-transform: uppercase;
+
+  // A skin's own name and logo (brand: in its file) in place of ours
+  &.is-branded {
+    text-transform: none;
+    font-weight: bold;
+  }
+
+  .brand-logo {
+    display: block;
+    max-width: 100%;
+    max-height: 3rem;
+    width: auto;
+    height: auto;
+  }
+
+  .brand-logo--dark {
+    display: none;
+  }
+
+  @include dark-mode {
+    .brand-logo--light {
+      display: none;
+    }
+
+    .brand-logo--dark {
+      display: block;
+    }
+  }
 }
 
 .pure-menu-link {
@@ -122,13 +355,37 @@ button.toggle-button {
   }
 }
 
+
+.tab-pane-inner {
+  // .tab-pane-inner will have the #id that the tab button jumps/anchors to
+  scroll-margin-top: 200px;
+}
+
 section.content {
-  padding-top: 5em;
+  // The top menu (.header) now sits in-flow above this section inside .app-main,
+  // so the old fixed-header clearance (padding-top: 80px) is no longer needed.
+  // Inset the content from the rail (and the window's right edge) so it doesn't
+  // butt against the left action bar — the header above stays flush to the rail.
   padding-bottom: 1em;
+  padding-left: $common-gap;
+  padding-right: $common-gap;
   flex-direction: column;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+}
+
+details summary {
+  cursor: pointer;
+  // Make disclosures clearly clickable: bold + link-coloured so they invite a click,
+  // not just a faint arrow + plain text.
+  font-weight: 600;
+  color: var(--color-link);
+  width: fit-content;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 code {
@@ -136,103 +393,67 @@ code {
   color: var(--color-text);
 }
 
-/* table related */
-.watch-table {
-  width: 100%;
-  font-size: 80%;
+.inline-tag {
+  white-space: nowrap;
+  border-radius: 5px;
+  padding: 2px 5px;
+  margin-right: 4px;
+}
 
-  tr {
-    &.unviewed {
-      font-weight: bold;
-    }
-    &.error {
-      color: var(--color-watch-table-error);
-    }
-    color: var(--color-watch-table-row-text);
+/* Processor type badges - colors auto-generated from processor names */
+.processor-badge {
+  @extend .inline-tag;
+  font-weight: normal;
+
+  /* Used as a link to filter the watchlist by processor */
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+    opacity: 0.8;
+    cursor: pointer;
   }
 
-
-  td {
-    white-space: nowrap;
-    &.title-col {
-      word-break: break-all;
-      white-space: normal;
-    }
-  }
-
-
-  th {
-    white-space: nowrap;
-
-    a {
-      font-weight: normal;
-
-      &.active {
-        font-weight: bolder;
-      }
-
-      &.inactive {
-        .arrow {
-          display: none;
-        }
-      }
-    }
-  }
-
-  .title-col a[target="_blank"]::after,
-  .current-diff-url::after {
-    content: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAQElEQVR42qXKwQkAIAxDUUdxtO6/RBQkQZvSi8I/pL4BoGw/XPkh4XigPmsUgh0626AjRsgxHTkUThsG2T/sIlzdTsp52kSS1wAAAABJRU5ErkJggg==);
-    margin: 0 3px 0 5px;
+  /* Highlight the processor currently used as a filter */
+  &.active {
+    outline: 2px solid var(--color-link);
+    outline-offset: 1px;
   }
 }
 
 .watch-tag-list {
   color: var(--color-white);
-  white-space: nowrap;
   background: var(--color-text-watch-tag-list);
-  border-radius: 5px;
-  padding: 2px 5px;
-}
-
-.box {
-  max-width: 80%;
-  flex-direction: column;
-  display: flex;
-  justify-content: center;
-}
-
-
-#post-list-buttons {
-  text-align: right;
-  padding: 0px;
-  margin: 0px;
-
-  li {
-    display: inline-block;
+  @extend .inline-tag;
+  
+  /* Remove default anchor styling when used as links */
+  text-decoration: none;
+  
+  &:hover {
+    text-decoration: none;
+    opacity: 0.8;
+    cursor: pointer;
   }
-
-  a {
-    border-top-left-radius: initial;
-    border-top-right-radius: initial;
-    border-bottom-left-radius: 5px;
-    border-bottom-right-radius: 5px;
+  
+  &:visited {
+    color: var(--color-white);
   }
 }
 
 
 body:after {
   content: "";
-  background: linear-gradient(130deg, var(--color-background-gradient-first), var(--color-background-gradient-second) 41.07%, var(--color-background-gradient-third) 84.05%);
+  background: var(--page-background-gradient);
 }
 
 body:after,
 body:before {
   display: block;
-  height: 650px;
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   width: 100%;
+  height: 100vh;
   z-index: -1;
 }
 
@@ -245,11 +466,7 @@ body::before {
   content: "";
 }
 
-body:after,
-body:before {
-  -webkit-clip-path: polygon(100% 0, 0 0, 0 77.5%, 1% 77.4%, 2% 77.1%, 3% 76.6%, 4% 75.9%, 5% 75.05%, 6% 74.05%, 7% 72.95%, 8% 71.75%, 9% 70.55%, 10% 69.3%, 11% 68.05%, 12% 66.9%, 13% 65.8%, 14% 64.8%, 15% 64%, 16% 63.35%, 17% 62.85%, 18% 62.6%, 19% 62.5%, 20% 62.65%, 21% 63%, 22% 63.5%, 23% 64.2%, 24% 65.1%, 25% 66.1%, 26% 67.2%, 27% 68.4%, 28% 69.65%, 29% 70.9%, 30% 72.15%, 31% 73.3%, 32% 74.35%, 33% 75.3%, 34% 76.1%, 35% 76.75%, 36% 77.2%, 37% 77.45%, 38% 77.5%, 39% 77.3%, 40% 76.95%, 41% 76.4%, 42% 75.65%, 43% 74.75%, 44% 73.75%, 45% 72.6%, 46% 71.4%, 47% 70.15%, 48% 68.9%, 49% 67.7%, 50% 66.55%, 51% 65.5%, 52% 64.55%, 53% 63.75%, 54% 63.15%, 55% 62.75%, 56% 62.55%, 57% 62.5%, 58% 62.7%, 59% 63.1%, 60% 63.7%, 61% 64.45%, 62% 65.4%, 63% 66.45%, 64% 67.6%, 65% 68.8%, 66% 70.05%, 67% 71.3%, 68% 72.5%, 69% 73.6%, 70% 74.65%, 71% 75.55%, 72% 76.35%, 73% 76.9%, 74% 77.3%, 75% 77.5%, 76% 77.45%, 77% 77.25%, 78% 76.8%, 79% 76.2%, 80% 75.4%, 81% 74.45%, 82% 73.4%, 83% 72.25%, 84% 71.05%, 85% 69.8%, 86% 68.55%, 87% 67.35%, 88% 66.2%, 89% 65.2%, 90% 64.3%, 91% 63.55%, 92% 63%, 93% 62.65%, 94% 62.5%, 95% 62.55%, 96% 62.8%, 97% 63.3%, 98% 63.9%, 99% 64.75%, 100% 65.7%);
-  clip-path: polygon(100% 0, 0 0, 0 77.5%, 1% 77.4%, 2% 77.1%, 3% 76.6%, 4% 75.9%, 5% 75.05%, 6% 74.05%, 7% 72.95%, 8% 71.75%, 9% 70.55%, 10% 69.3%, 11% 68.05%, 12% 66.9%, 13% 65.8%, 14% 64.8%, 15% 64%, 16% 63.35%, 17% 62.85%, 18% 62.6%, 19% 62.5%, 20% 62.65%, 21% 63%, 22% 63.5%, 23% 64.2%, 24% 65.1%, 25% 66.1%, 26% 67.2%, 27% 68.4%, 28% 69.65%, 29% 70.9%, 30% 72.15%, 31% 73.3%, 32% 74.35%, 33% 75.3%, 34% 76.1%, 35% 76.75%, 36% 77.2%, 37% 77.45%, 38% 77.5%, 39% 77.3%, 40% 76.95%, 41% 76.4%, 42% 75.65%, 43% 74.75%, 44% 73.75%, 45% 72.6%, 46% 71.4%, 47% 70.15%, 48% 68.9%, 49% 67.7%, 50% 66.55%, 51% 65.5%, 52% 64.55%, 53% 63.75%, 54% 63.15%, 55% 62.75%, 56% 62.55%, 57% 62.5%, 58% 62.7%, 59% 63.1%, 60% 63.7%, 61% 64.45%, 62% 65.4%, 63% 66.45%, 64% 67.6%, 65% 68.8%, 66% 70.05%, 67% 71.3%, 68% 72.5%, 69% 73.6%, 70% 74.65%, 71% 75.55%, 72% 76.35%, 73% 76.9%, 74% 77.3%, 75% 77.5%, 76% 77.45%, 77% 77.25%, 78% 76.8%, 79% 76.2%, 80% 75.4%, 81% 74.45%, 82% 73.4%, 83% 72.25%, 84% 71.05%, 85% 69.8%, 86% 68.55%, 87% 67.35%, 88% 66.2%, 89% 65.2%, 90% 64.3%, 91% 63.55%, 92% 63%, 93% 62.65%, 94% 62.5%, 95% 62.55%, 96% 62.8%, 97% 63.3%, 98% 63.9%, 99% 64.75%, 100% 65.7%)
-}
+/* Wave clip-path removed — flat colored band looks cleaner */
 
 .button-small {
   font-size: 85%;
@@ -271,6 +488,8 @@ a.pure-button-primary,
 .pure-button-selected,
 a.pure-button-selected {
   background-color: var(--color-background-button-primary);
+  // pure-min.css says #fff here
+  color: var(--color-text-button);
 }
 
 .button-secondary {
@@ -286,15 +505,14 @@ a.pure-button-selected {
 .button-tag {
   background: var(--color-background-button-tag);
   color: var(--color-text-button);
-  font-size: 65%;
-  border-bottom-left-radius: initial;
-  border-bottom-right-radius: initial;
-
+  font-size: 0.8125rem;
+  border-radius: 6px;
+  margin-right: 4px;
   &.active {
     background: var(--color-background-button-tag-active);
     font-weight: bold;
   }
-
+  margin-bottom: 1px;
 }
 
 .button-error {
@@ -311,12 +529,11 @@ a.pure-button-selected {
   background: var(--color-background-button-secondary);
 }
 
-.button-cancel {
+.button-cancel,
+.cdio-btn.button-cancel {
   background: var(--color-background-button-cancel);
-}
-
-#save_button {
-  margin-right: 1rem;
+  // Said here: as a .cdio-btn it took the page's text colour, light on this light grey in dark mode
+  color: var(--color-text-button-cancel);
 }
 
 .messages {
@@ -347,28 +564,18 @@ a.pure-button-selected {
   }
 }
 
-.notifications-wrapper {
-  padding: 0.5rem 0 1rem 0;
-}
-
 label {
  &:hover {
    cursor: pointer;
  }  
 }
 
-#notification-customisation {
+.grey-form-border {
   border: 1px solid var(--color-border-notification);
   padding: 0.5rem;
   border-radius: 5px;
 }
 
-#notification-error-log {
-  border: 1px solid var(--color-border-notification);
-  padding: 1rem;
-  border-radius: 5px;
-  overflow-wrap: break-word;
-}
 
 #token-table {
 
@@ -378,15 +585,28 @@ label {
   }
 }
 
+// Some field colouring for transperant field
+.pure-form input[type=text].transparent-field {
+  background-color:  var(--color-background-new-watch-input-transparent) !important;
+  color: var(--color-text-on-page) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  &::placeholder {
+    opacity: 0.5;
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: lighter;
+  }
+}
+
 #new-watch-form {
   background: var(--color-background-new-watch-form);
   padding: 1em;
   border-radius: 10px;
-  margin-bottom: 1em;
+  max-width: 100%;
 
   input {
     display: inline-block;
-    margin-bottom: 5px;
   }
 
   input:not(.pure-button) {
@@ -394,40 +614,64 @@ label {
     color: var(--color-text-new-watch-input);
   }
 
-  .label {
-    display: none;
-  }
-
   legend {
     color: var(--color-text-legend);
     font-weight: bold;
   }
 
+
+  // The form to add a group (groups list): "Tag name", the field and the buttons on one line, level with each other.
+  // The <div> around the name and its field is left out of the layout, so the three parts line up in one grid.
   #watch-add-wrapper-zone {
+    display: grid;
+    grid-template-columns: auto minmax(0, 30em) auto;
+    justify-content: start;
+    align-items: center;
+    gap: 0.4rem 0.5rem;
 
-    @media only screen and (min-width: 760px) {
+    > div:first-child {
+      display: contents;
+    }
+
+    #add-group-actions {
       display: flex;
-      gap: 0.3rem;
-      flex-direction: row;
-    }
-    /* URL field grows always, other stay static in width */
-    > span {
-      flex-grow: 0;
-
-      input {
-        width: 100%;
-        padding-right: 1em;
-      }
-
-      &:first-child {
-        flex-grow: 1;
-      }
+      gap: 0.5rem;
     }
 
+    label,
+    input {
+      margin: 0;
+    }
+
+    input[type=text] {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    // As wide as the page was with the form that was here before, the box around it takes its width from this
+    @media only screen and (min-width: 760px) {
+      min-width: 70vw;
+    }
+
+    // Small screens: "Tag name", the field and the buttons each have a line of their own
     @media only screen and (max-width: 760px) {
-      #url {
-        width: 100%;
-      }
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  #watch-group-tag {
+    font-size: 0.9rem;
+    padding: 0.3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-text-on-page);
+    label, input {
+      margin: 0;
+    }
+
+    input {
+      flex: 1;
     }
   }
 }
@@ -480,32 +724,6 @@ footer {
       */
 }
 
-.sticky-tab {
-  position: absolute;
-  top: 60px;
-  font-size: 65%;
-  background: var(--color-background);
-  padding: 10px;
-
-  &#left-sticky {
-    left: 0;
-    position: fixed;
-    border-top-right-radius: 5px;
-    border-bottom-right-radius: 5px;
-    box-shadow: 1px 1px 4px var(--color-shadow-jump);
-  }
-
-  &#right-sticky {
-    right: 0px;
-  }
-
-  &#hosted-sticky {
-    right: 0px;
-    top: 100px;
-    font-weight: bold;
-  }
-}
-
 #new-version-text a {
   color: var(--color-link-new-version);
 }
@@ -532,10 +750,20 @@ footer {
   }
 }
 
+// Where a web address is typed: the address of a watch (its edit page, the quick add form) and the list of
+// addresses to import. In the font of addresses, so a typo in one is easier to see
+input[type="text"][name="url"],
+input[type="url"][name="url"],
+.monospaced-textarea textarea[name="urls"] {
+  font-family: var(--font-family-url);
+  letter-spacing: var(--letter-spacing-url);
+}
+
 .monospaced-textarea {
   textarea {
     width: 100%;
-    font-family: monospace;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-mono-input);
     white-space: pre;
     overflow-wrap: normal;
     // No scrollbars until needed.
@@ -615,24 +843,21 @@ footer {
       list-style: none;
 
       li {
-        >* {
-          display: inline-block;
-        }
+        display: flex;
+        align-items: center;
+        gap: 1em;
       }
     }
   }
 }
 
-
 @media only screen and (max-width: 760px),
-(min-device-width: 768px) and (max-device-width: 1024px) {
-  .box {
-    max-width: 95%
-  }
-
+(min-device-width: 768px) and (max-device-width: $desktop-wide-breakpoint) {
   .edit-form {
     padding: 0.5em;
     margin: 0;
+    width: 100%;
+    max-width: 100% !important;
   }
 
   #nav-menu {
@@ -641,113 +866,9 @@ footer {
 }
 
 
-@media only screen and (max-width: 760px),
-(min-device-width: 768px) and (max-device-width: 800px) {
-
-  div.sticky-tab#hosted-sticky {
-    top: 60px;
-    left: 0px;
-    right: auto;
-  }
-
-  section.content {
-    padding-top: 110px;
-  }
-
-  // Make the tabs easier to hit, they will be all nice and horizontal
-  div.tabs.collapsable ul li {
-    display: block;
-    border-radius: 0px;
-    margin-right: 0px;
-  }
-
+@media only screen and (max-width: 760px), (min-device-width: 768px) and (max-device-width: $desktop-wide-breakpoint) {
   input[type='text'] {
     width: 100%;
-  }
-
-  /*
-  Max width before this PARTICULAR table gets nasty
-  This query will take effect for any screen smaller than 760px
-  and also iPads specifically.
-  */
-  .watch-table {
-    /* make headings work on mobile */
-    thead {
-      display: block;
-      tr {
-        th {
-          display: inline-block;
-        }
-      }
-      .empty-cell {
-        display: none;
-      }
-    }
-
-    /* Force table to not be like tables anymore */
-    tbody {
-      td,
-      tr {
-        display: block;
-      }
-    }
-
-    .last-checked {
-      >span {
-        vertical-align: middle;
-      }
-    }
-
-    .last-checked::before {
-      color: var(--color-last-checked);
-      content: "Last Checked ";
-    }
-
-    .last-changed::before {
-      color: var(--color-last-checked);
-      content: "Last Changed ";
-    }
-
-    /* Force table to not be like tables anymore */
-    td.inline {
-      display: inline-block;
-    }
-
-    .pure-table td,
-    .pure-table th {
-      border: none;
-    }
-
-    td {
-      /* Behave  like a "row" */
-      border: none;
-      border-bottom: 1px solid var(--color-border-watch-table-cell);
-      vertical-align: middle;
-
-      &:before {
-        /* Top/left values mimic padding */
-        top: 6px;
-        left: 6px;
-        width: 45%;
-        padding-right: 10px;
-        white-space: nowrap;
-      }
-    }
-
-    &.pure-table-striped {
-      tr {
-        background-color: var(--color-table-background);
-      }
-
-      tr:nth-child(2n-1) {
-        background-color: var(--color-table-stripe);
-      }
-
-      tr:nth-child(2n-1) td {
-        background-color: inherit;
-      }
-    }
-
   }
 }
 
@@ -756,7 +877,12 @@ footer {
 
   thead {
     background-color: var(--color-background-table-thead);
-    color: var(--color-text);
+    color: var(--color-text-table-thead);
+    // The same headings as .cdio-table (parts/_table.scss), for the tables that are not one yet
+    letter-spacing: var(--letter-spacing-table-thead);
+    th {
+      font-weight: var(--font-weight-table-thead);
+    }
     border-bottom: 1px solid var(--color-background-table-thead);
   }
 
@@ -766,13 +892,15 @@ footer {
   }
 }
 
-.pure-table-striped {
-  tr:nth-child(2n-1) {
-    td {
-      background-color: var(--color-table-stripe);
-    }
-  }
-}
+// Temporarily disabled: zebra striping on odd rows. Row distinction now comes
+// from the :hover highlight (see .watch-table tr:hover in parts/_watch_table.scss).
+//.pure-table-striped {
+//  tr:nth-child(2n-1) {
+//    td {
+//      background-color: var(--color-table-stripe);
+//    }
+//  }
+//}
 
 .pure-form input[type=color],
 .pure-form input[type=date],
@@ -810,6 +938,11 @@ textarea::placeholder {
 - We dont use 'size' with <input> because `size` is too unreliable to override, and will often push-out
 - Rely always on width in CSS
 */
+/** Set max width for input field */
+.m-d {
+  min-width: 100%;
+}
+
 @media only screen and (min-width: 761px) {
 
   /* m-d is medium-desktop */
@@ -818,64 +951,23 @@ textarea::placeholder {
   }
 }
 
-
-.tabs {
-  ul {
-    margin: 0px;
-    padding: 0px;
-    display: block;
-
-    li {
-      margin-right: 3px;
-      display: inline-block;
-      color: var(--color-text-tab);
-      border-top-left-radius: 5px;
-      border-top-right-radius: 5px;
-      background-color: var(--color-background-tab);
-
-      &:not(.active) {
-        &:hover {
-          background-color: var(--color-background-tab-hover);
-        }
-      }
-
-      &.active,
-      :target {
-        background-color: var(--color-background);
-
-        a {
-          color: var(--color-text-tab-active);
-          font-weight: bold;
-        }
-      }
-
-      a {
-        display: block;
-        padding: 0.8em;
-        color: var(--color-text-tab);
-      }
-    }
-  }
-}
-
-$form-edge-padding: 20px;
-
 .pure-form-stacked {
   >div:first-child {
     display: block;
   }
 }
 
-.login-form {
-  .inner {
-    background: var(--color-background);
-    ;
-    padding: $form-edge-padding;
-    border-radius: 5px;
-  }
+// Login form styles moved to parts/_login_form.scss
+
+// The weekly schedule is only there when its "use time scheduler" box is ticked. A script shows and hides it,
+// this is the same answer before the script has run: without it the schedule was drawn open on every page
+// load and then closed, and everything under it jumped up.
+#time-between-check-schedule:not(:has(input[type="checkbox"][id$="time_schedule_limit-enabled"]:checked)) #schedule-day-limits-wrapper {
+  display: none;
 }
 
 .tab-pane-inner {
+
   &:not(:target) {
     display: none;
   }
@@ -900,15 +992,8 @@ $form-edge-padding: 20px;
   padding-bottom: 1em;
 }
 
-body.full-width {
-  .edit-form {
-    width: 95%;
-  }
-}
 
 .edit-form {
-  min-width: 70%;
-  /* so it cant overflow */
   max-width: 95%;
 
   .box-wrap {
@@ -917,7 +1002,13 @@ body.full-width {
 
   .inner {
     background: var(--color-background);
-    padding: $form-edge-padding;
+    border: 1px solid var(--color-border-panel);
+    padding: $common-gap*2;
+  }
+
+  // Under a row of tabs the panel is the open tab's page: no line between the two
+  .tabs ~ .inner {
+    border-top-color: transparent;
   }
 
   #actions {
@@ -925,12 +1016,16 @@ body.full-width {
     background: var(--color-background);
   }
 
+  /* Make action buttons have consistent size and spacing */
+  #actions .pure-control-group {
+    display: flex;
+    gap: 0.625em;
+    flex-wrap: wrap;
+  }
+
   .pure-form-message-inline {
     padding-left: 0;
     color: var(--color-text-input-description);
-    code {
-      font-size: .875em;
-    }
   }
 }
 
@@ -958,32 +1053,166 @@ ul {
   margin-top: 4px;
 }
 
+// Interval fields (weeks, days, hours, minutes, seconds): each number in its own box with its unit under it.
+// The markup is a table (LabelAfterInputTableWidget: input cell, then label cell), laid out here as a row of columns
+// that wraps when there is no room for all five.
 .time-check-widget {
-  tr {
-    display: inline;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 0.4rem 0 0.6rem 0;
 
-    input[type="number"] {
-      width: 5em;
+  tbody {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 0.6rem;
+  }
+
+  tr {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    flex: 0 0 5.5rem;
+  }
+
+  td, th {
+    display: block;
+    padding: 0;
+    width: 100%;
+    text-align: center;
+  }
+
+  th {
+    font-weight: normal;
+    font-size: 0.85rem;
+    color: var(--color-text-input-description);
+
+    label {
+      margin: 0;
+      cursor: pointer;
+      font-weight: normal;
+    }
+  }
+
+  input[type="number"] {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0.65em 0.3em;
+    border-radius: 9px;
+    text-align: center;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    // No up/down arrows, they push the number off centre
+    -moz-appearance: textfield;
+    appearance: textfield;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
   }
 }
 
-@import "parts/_visualselector";
+// What the system default is, next to the checkbox that switches to it
+.pure-form .time-between-check .use-default-timecheck-wrapper {
+  margin: 0;
+  padding: 0.9rem 0 0.25rem 0;
+
+  .system-default-interval {
+    color: var(--color-text-input-description);
+    font-size: 0.9em;
+    white-space: nowrap;
+    font-weight: normal;
+  }
+}
+
+// A button under a line of help text, not touching it
+.pure-form-message-inline > br + .toggle-show {
+  margin-top: 0.35rem;
+}
+
+@media only screen and (max-width: 760px) {
+  // Narrow screen: columns of one width, as many as fit (three and two on a phone)
+  .time-check-widget {
+    width: 100%;
+
+    tbody {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr));
+    }
+  }
+}
 
 #webdriver_delay {
     width: 5em;
 }
 
-#api-key {
-  &:hover {
-    cursor: pointer;
+// Click to copy (static/js/click-to-copy.js), e.g. the API key on /settings and the MCP Server tab: the hint
+// floats over its box, so showing it never moves the page
+.click-to-copy {
+  cursor: pointer;
+  word-break: break-all;
+}
+
+.click-to-copy-inline {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+
+  .click-to-copy-hint {
+    top: 50%;
+    left: 100%;
+    right: auto;
+    margin-left: 0.4rem;
+    transform: translateY(-50%);
   }
 }
 
-#api-key-copy {
-  color: var(--color-api-key);
+.mcp-snippet {
+  position: relative;
+  cursor: pointer;
 }
 
+.click-to-copy-hint {
+  position: absolute;
+  top: 0.75em;
+  right: 0.6em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.15em 0.5em;
+  border-radius: 4px;
+  background: var(--color-background);
+  color: var(--color-api-key);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  // Lingers 2s after the mouse leaves, so moving onto the hint (or a little off it) doesn't make it vanish. It's
+  // inside the same box, so hovering or clicking it counts as the box
+  transition: opacity 0.2s ease 2s, visibility 0s linear 2.2s;
+
+  svg {
+    stroke: currentColor;
+    fill: none;
+  }
+
+  &.copied {
+    color: #1f8a4c;
+  }
+
+  .click-to-copy-inline:hover &,
+  .mcp-snippet:hover & {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.12s ease, visibility 0s;
+  }
+}
+
+// The MCP Server tab: an on/off bar, then the vertical sub-tabs (_sub_tabs.scss) with these panes in them
 .button-green {
   background-color: var(--color-background-button-green);
 }
@@ -1006,38 +1235,13 @@ ul {
     supported by Chrome, Edge, Opera and Firefox */
 }
 
-.snapshot-age {
-  padding: 4px;
-  margin: 0.5rem 0;
-  background-color: var(--color-background-snapshot-age);
-  border-radius: 3px;
-  font-weight: bold;
-  margin-bottom: 4px;
-
-  &.error {
-    background-color: var(--color-error-background-snapshot-age);
-    color: var(--color-error-text-snapshot-age);
-  }
+[type=checkbox], [type=radio] {
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  cursor: pointer;
 }
 
-#checkbox-operations {
-  background: var(--color-background-checkbox-operations);
-  padding: 1em;
-  border-radius: 10px;
-  margin-bottom: 1em;
-  display: none;
-  button {
-    /* some space if they wrap the page */
-    margin-bottom: 3px;
-    margin-top: 3px;
-  }
-}
-
-.checkbox-uuid {
-  >* {
-    vertical-align: middle;
-  }
-}
 
 .inline-warning {
   >span {
@@ -1061,9 +1265,8 @@ ul {
 .tracking-ldjson-price-data {
   background-color: var(--color-background-button-green);
   color: #000;
-  padding: 3px;
-  border-radius: 3px;
-  white-space: nowrap;
+  opacity: 0.6;
+  @extend .inline-tag;
 }
 
 .ldjson-price-track-offer {
@@ -1083,38 +1286,50 @@ ul {
   vertical-align: middle;
 }
 
-
-#quick-watch-processor-type {
-  color: #fff;
-  ul {
-    padding: 0.3rem;
-
-    li {
-      list-style: none;
-      font-size: 0.8rem;
-      > * {
-        display: inline-block;
-      }
-    }
-  }
-
-}
-
 .restock-label {
   &.in-stock {
-    background-color: var(--color-background-button-green);
+    background-color: #7a0cc5;
     color: #fff;
   }
   &.not-in-stock {
     background-color: var(--color-background-button-cancel);
     color: #777;
   }
-  padding: 3px;
-  border-radius: 3px;
-  white-space: nowrap;
+  &.error {
+    background-color: var(--color-background-button-error);
+    color: #fff;
+    opacity: 0.7;
+  }
+  &.price {
+    border: 1px solid var(--color-background-button-cancel);
+  }
+
+  svg {
+    vertical-align: middle;
+  }
+
+  @extend .inline-tag;
 }
 
-#chrome-extension-link {
+/* Price up/down indicator next to the restock price, e.g. "▼ -18%" */
+.price-change {
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 90%;
+  margin-left: 4px;
+  vertical-align: middle;
+
+  /* Price dropped = good for a shopper = green; price rose = red */
+  &.down {
+    color: var(--color-background-button-green);
+  }
+
+  &.up {
+    color: var(--color-background-button-error);
+  }
+}
+
+a.chrome-extension-link {
   img {
     height: 21px;
     padding: 2px;
@@ -1127,3 +1342,101 @@ ul {
   vertical-align: middle;
 }
 
+#realtime-conn-error {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  background: var(--color-warning);
+  padding: 10px;
+  font-size: 0.8rem;
+  color: #fff;
+  opacity: 0.8;
+  z-index: 100;
+}
+
+#bottom-horizontal-offscreen {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  min-height: 50px;
+  max-height: 50vh; // Don't take more than 50% of viewport height
+  background: #ffffffb8;
+  border-top: 1px solid var(--color-border-table-cell);
+  padding: 10px;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.2);
+  z-index: 100;
+  overflow-y: auto; // Allow scrolling if content exceeds max-height
+
+  // Smooth transition when shown/hidden
+  transition: opacity 0.3s ease-in-out;
+
+  // When JavaScript removes display:none, ensure it scrolls into view
+  scroll-margin-bottom: 10px;
+
+  // Center contents horizontally
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+ul#highlightSnippetActions {
+  list-style: none;
+  li {
+    display: inline-block;
+  }
+}
+@media only screen and (max-width: 768px) {
+  .box {
+    padding: 0 !important;
+    border: none;
+    border-style: none !important;
+  }
+}
+
+.box {
+  color: var(--color-text-on-page);
+  border-width: 1px;
+  border-style: var(--border-style-on-page);
+  border-color: var(--color-border-on-page);
+  border-image: initial;
+  background: var(--color-background-on-page);
+  border-radius: var(--common-round-border);
+  padding: $common-gap*2;
+}
+
+// The box around a page's main list (the watch list, the groups)
+.box.list-box {
+  background: var(--color-background-list-box);
+  border-color: var(--color-border-list-box);
+  padding: var(--padding-list-box);
+}
+
+// A form to add to the list, in the same box as the list (the groups): not hard against it
+.box.list-box > #new-watch-form {
+  margin-bottom: $common-gap * 2;
+}
+
+header {
+  color: var(--color-text-on-page);
+}
+
+#heart-us {
+  svg {
+    display: inline-block;
+    vertical-align: middle;
+    cursor: pointer;
+    width: 1.4rem; /*it's slightly more wider than square so default auto will trim it slightly */
+  }
+}
+
+textarea::placeholder {
+    white-space: pre-wrap;
+}
+
+@media only screen and (max-width: 480px) {
+  .pure-form button[type=submit] {
+    margin: 0 !important; /*override*/
+  }
+}
